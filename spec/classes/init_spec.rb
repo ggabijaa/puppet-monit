@@ -148,6 +148,70 @@ describe 'monit' do
             it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow tester:"Pa\$\$w0rd"$}) }
           end
 
+          context 'when httpd_htpasswd_* params are set to valid values' do
+            let(:params) do
+              {
+                httpd:                 true,
+                httpd_htpasswd_file:   '/etc/monit/htpasswd',
+                httpd_htpasswd_crypto: 'crypt',
+                httpd_htpasswd_users:  ['alice', 'bob'],
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow crypt /etc/monit/htpasswd alice bob$}) }
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow admin:monit$}) }
+          end
+
+          context 'when httpd_htpasswd_file is set and crypto is left at default' do
+            let(:params) do
+              {
+                httpd:                true,
+                httpd_htpasswd_file:  '/etc/monit/htpasswd',
+                httpd_htpasswd_users: ['alice'],
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow md5 /etc/monit/htpasswd alice$}) }
+          end
+
+          context 'when httpd_htpasswd_* params are not set' do
+            let(:params) { { httpd: true } }
+
+            it { is_expected.to contain_file('monit_config').without_content(%r{allow md5}) }
+            it { is_expected.to contain_file('monit_config').without_content(%r{htpasswd}) }
+          end
+
+          context 'when httpd_htpasswd_file is set but httpd is disabled' do
+            let(:params) do
+              {
+                httpd:                false,
+                httpd_htpasswd_file:  '/etc/monit/htpasswd',
+                httpd_htpasswd_users: ['alice'],
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').without_content(%r{htpasswd}) }
+          end
+
+          context 'when httpd_htpasswd_crypto is empty' do
+            let(:params) do
+              {
+                httpd:                 true,
+                httpd_htpasswd_file:   '/etc/monit/htpasswd',
+                httpd_htpasswd_crypto: '',
+                httpd_htpasswd_users:  ['alice'],
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').without_content(%r{htpasswd}) }
+          end
+
+          context 'when httpd_htpasswd_users is not an array' do
+            let(:params) { { httpd: true, httpd_htpasswd_users: 'alice' } }
+
+            it { is_expected.to compile.and_raise_error(%r{httpd_htpasswd_users}) }
+          end
+
           context 'when manage_firewall and http are set to valid bool <true>' do
             let(:pre_condition) { ['include ::firewall'] }
             let(:facts) { facts.merge(iptables_persistent_version: '0.5.3ubuntu2') }
