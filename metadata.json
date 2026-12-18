@@ -10,7 +10,7 @@
   "dependencies": [
     {
       "name": "puppetlabs/stdlib",
-      "version_requirement": ">= 4.6.0 < 10.0.0"
+      "version_requirement": ">= 4.6.0 < 11.0.0"
     },
     {
       "name": "puppetlabs/firewall",
@@ -84,8 +84,8 @@
   ],
   "requirements": [
     {
-      "name": "puppet",
-      "version_requirement": ">= 7.0.0 < 9.0.0"
+      "name": "openvox",
+      "version_requirement": ">= 8.19.0 < 10.0.0"
     }
   ],
   "tags": [
