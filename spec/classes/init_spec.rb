@@ -154,7 +154,7 @@ describe 'monit' do
                 httpd:                 true,
                 httpd_htpasswd_file:   '/etc/monit/htpasswd',
                 httpd_htpasswd_crypto: 'crypt',
-                httpd_htpasswd_users:  ['alice', 'bob'],
+                httpd_htpasswd_users:  %w[alice bob],
               }
             end
 
@@ -167,7 +167,7 @@ describe 'monit' do
               {
                 httpd:                true,
                 httpd_htpasswd_file:  '/etc/monit/htpasswd',
-                httpd_htpasswd_users: ['alice'],
+                httpd_htpasswd_users: %w[alice],
               }
             end
 
@@ -186,7 +186,7 @@ describe 'monit' do
               {
                 httpd:                false,
                 httpd_htpasswd_file:  '/etc/monit/htpasswd',
-                httpd_htpasswd_users: ['alice'],
+                httpd_htpasswd_users: %w[alice],
               }
             end
 
@@ -199,7 +199,7 @@ describe 'monit' do
                 httpd:                 true,
                 httpd_htpasswd_file:   '/etc/monit/htpasswd',
                 httpd_htpasswd_crypto: '',
-                httpd_htpasswd_users:  ['alice'],
+                httpd_htpasswd_users:  %w[alice],
               }
             end
 
