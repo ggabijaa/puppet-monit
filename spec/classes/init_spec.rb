@@ -159,7 +159,33 @@ describe 'monit' do
             end
 
             it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow crypt /etc/monit/htpasswd alice bob$}) }
-            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow admin:monit$}) }
+            it { is_expected.to contain_file('monit_config').without_content(%r{allow admin:monit}) }
+          end
+
+          context 'when httpd_htpasswd_file is set together with httpd_user and httpd_password' do
+            let(:params) do
+              {
+                httpd:                true,
+                httpd_user:           'tester',
+                httpd_password:       'Passw0rd',
+                httpd_htpasswd_file:  '/etc/monit/htpasswd',
+                httpd_htpasswd_users: %w[alice],
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow md5 /etc/monit/htpasswd alice$}) }
+            it { is_expected.to contain_file('monit_config').without_content(%r{allow tester:}) }
+          end
+
+          context 'when httpd_htpasswd_file is set and httpd_htpasswd_users is empty' do
+            let(:params) do
+              {
+                httpd:               true,
+                httpd_htpasswd_file: '/etc/monit/htpasswd',
+              }
+            end
+
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow md5 /etc/monit/htpasswd$}) }
           end
 
           context 'when httpd_htpasswd_file is set and crypto is left at default' do
@@ -204,6 +230,19 @@ describe 'monit' do
             end
 
             it { is_expected.to contain_file('monit_config').without_content(%r{htpasswd}) }
+            it { is_expected.to contain_file('monit_config').with_content(%r{^\s+allow admin:monit$}) }
+          end
+
+          context 'when httpd_htpasswd_crypto is set to an unsupported value' do
+            let(:params) do
+              {
+                httpd:                 true,
+                httpd_htpasswd_file:   '/etc/monit/htpasswd',
+                httpd_htpasswd_crypto: 'sha1',
+              }
+            end
+
+            it { is_expected.to compile.and_raise_error(%r{httpd_htpasswd_crypto}) }
           end
 
           context 'when httpd_htpasswd_users is not an array' do

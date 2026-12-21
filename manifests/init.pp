@@ -38,13 +38,14 @@
 #   Specifies the password to access the Monit Dashboard. Default value: 'monit'
 #
 # @param httpd_htpasswd_file
-#   Specifies the path to the htpasswd file. Default value: ''
+#   Specifies the path to the htpasswd file. The file is not managed by this module and must exist before Monit starts.
+#   When set, the `httpd_user`/`httpd_password` credentials are not added to the configuration. Default value: ''
 #
 # @param httpd_htpasswd_crypto
-#   Specifies the encryption method in the htpasswd file. Default value: `md5`
+#   Specifies the encryption method in the htpasswd file. Valid values: 'cleartext', 'crypt', 'md5'. Default value: `md5`
 #
 # @param httpd_htpasswd_users
-#   An array of users to be managed in the htpasswd file. Default value: []
+#   An array of users granted access from the htpasswd file. When empty, every user in the file is allowed. Default value: []
 #
 # @param logfile
 #   Specifies the logfile directive value. Default value: '/var/log/monit.log'
@@ -112,37 +113,37 @@
 #   If set, Monit will wait the specified time in seconds before it starts checking services. Default value: undef
 #
 class monit (
-  Array[String]                           $alert_emails              = $monit::params::alert_emails,
-  Integer[1]                              $check_interval            = $monit::params::check_interval,
-  Stdlib::Absolutepath                    $config_file               = $monit::params::config_file,
-  Stdlib::Absolutepath                    $config_dir                = $monit::params::config_dir,
-  Boolean                                 $config_dir_purge          = $monit::params::config_dir_purge,
-  Boolean                                 $httpd                     = $monit::params::httpd,
-  Integer[1, 65535]                       $httpd_port                = $monit::params::httpd_port,
-  String                                  $httpd_address             = $monit::params::httpd_address,
-  String                                  $httpd_allow               = $monit::params::httpd_allow,
-  String                                  $httpd_user                = $monit::params::httpd_user,
-  String                                  $httpd_password            = $monit::params::httpd_password,
-  Optional[String]                        $httpd_htpasswd_file       = $monit::params::httpd_htpasswd_file,
-  Optional[String]                        $httpd_htpasswd_crypto     = $monit::params::httpd_htpasswd_crypto,
-  Optional[Array]                         $httpd_htpasswd_users      = $monit::params::httpd_htpasswd_users,
-  Optional[String]                        $logfile                   = $monit::params::logfile,
-  Optional[String]                        $mailserver                = $monit::params::mailserver,
-  Optional[Hash]                          $mailformat                = $monit::params::mailformat,
-  Boolean                                 $manage_firewall           = $monit::params::manage_firewall,
-  Optional[String]                        $mmonit_address            = $monit::params::mmonit_address,
-  Boolean                                 $mmonit_https              = $monit::params::mmonit_https,
-  Integer[1, 65535]                       $mmonit_port               = $monit::params::mmonit_port,
-  String                                  $mmonit_user               = $monit::params::mmonit_user,
-  String                                  $mmonit_password           = $monit::params::mmonit_password,
-  Boolean                                 $mmonit_without_credential = $monit::params::mmonit_without_credential,
-  String                                  $package_ensure            = $monit::params::package_ensure,
-  String                                  $package_name              = $monit::params::package_name,
-  Boolean                                 $service_enable            = $monit::params::service_enable,
-  Enum['running', 'stopped']              $service_ensure            = $monit::params::service_ensure,
-  Boolean                                 $service_manage            = $monit::params::service_manage,
-  String                                  $service_name              = $monit::params::service_name,
-  Optional[Integer[1]]                    $start_delay               = $monit::params::start_delay,
+  Array[String]                           $alert_emails                  = $monit::params::alert_emails,
+  Integer[1]                              $check_interval                = $monit::params::check_interval,
+  Stdlib::Absolutepath                    $config_file                   = $monit::params::config_file,
+  Stdlib::Absolutepath                    $config_dir                    = $monit::params::config_dir,
+  Boolean                                 $config_dir_purge              = $monit::params::config_dir_purge,
+  Boolean                                 $httpd                         = $monit::params::httpd,
+  Integer[1, 65535]                       $httpd_port                    = $monit::params::httpd_port,
+  String                                  $httpd_address                 = $monit::params::httpd_address,
+  String                                  $httpd_allow                   = $monit::params::httpd_allow,
+  String                                  $httpd_user                    = $monit::params::httpd_user,
+  String                                  $httpd_password                = $monit::params::httpd_password,
+  Optional[String]                        $httpd_htpasswd_file           = $monit::params::httpd_htpasswd_file,
+  Optional[Enum['cleartext', 'crypt', 'md5', '']] $httpd_htpasswd_crypto = $monit::params::httpd_htpasswd_crypto,
+  Optional[Array]                         $httpd_htpasswd_users          = $monit::params::httpd_htpasswd_users,
+  Optional[String]                        $logfile                       = $monit::params::logfile,
+  Optional[String]                        $mailserver                    = $monit::params::mailserver,
+  Optional[Hash]                          $mailformat                    = $monit::params::mailformat,
+  Boolean                                 $manage_firewall               = $monit::params::manage_firewall,
+  Optional[String]                        $mmonit_address                = $monit::params::mmonit_address,
+  Boolean                                 $mmonit_https                  = $monit::params::mmonit_https,
+  Integer[1, 65535]                       $mmonit_port                   = $monit::params::mmonit_port,
+  String                                  $mmonit_user                   = $monit::params::mmonit_user,
+  String                                  $mmonit_password               = $monit::params::mmonit_password,
+  Boolean                                 $mmonit_without_credential     = $monit::params::mmonit_without_credential,
+  String                                  $package_ensure                = $monit::params::package_ensure,
+  String                                  $package_name                  = $monit::params::package_name,
+  Boolean                                 $service_enable                = $monit::params::service_enable,
+  Enum['running', 'stopped']              $service_ensure                = $monit::params::service_ensure,
+  Boolean                                 $service_manage                = $monit::params::service_manage,
+  String                                  $service_name                  = $monit::params::service_name,
+  Optional[Integer[1]]                    $start_delay                   = $monit::params::start_delay,
 ) inherits monit::params {
   if $logfile and !($logfile =~ /^syslog(\s+facility\s+log_(local[0-7]|daemon))?/) {
     assert_type(Stdlib::Absolutepath, $logfile)

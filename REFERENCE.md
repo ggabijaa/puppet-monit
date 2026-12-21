@@ -164,15 +164,16 @@ Default value: `$monit::params::httpd_password`
 
 Data type: `Optional[String]`
 
-Specifies the path to the htpasswd file. Default value: ''
+Specifies the path to the htpasswd file. The file is not managed by this module and must exist before Monit starts.
+When set, the `httpd_user`/`httpd_password` credentials are not added to the configuration. Default value: ''
 
 Default value: `$monit::params::httpd_htpasswd_file`
 
 ##### <a name="-monit--httpd_htpasswd_crypto"></a>`httpd_htpasswd_crypto`
 
-Data type: `Optional[String]`
+Data type: `Optional[Enum['cleartext', 'crypt', 'md5', '']]`
 
-Specifies the encryption method in the htpasswd file. Default value: `md5`
+Specifies the encryption method in the htpasswd file. Valid values: 'cleartext', 'crypt', 'md5'. Default value: `md5`
 
 Default value: `$monit::params::httpd_htpasswd_crypto`
 
@@ -180,7 +181,7 @@ Default value: `$monit::params::httpd_htpasswd_crypto`
 
 Data type: `Optional[Array]`
 
-An array of users to be managed in the htpasswd file. Default value: []
+An array of users granted access from the htpasswd file. When empty, every user in the file is allowed. Default value: []
 
 Default value: `$monit::params::httpd_htpasswd_users`
 
